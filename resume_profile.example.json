@@ -1,0 +1,107 @@
+{
+  "_instructions": "Copy this file to resume_profile.json and fill in YOUR details. Delete this _instructions key when done. Run 'python scripts/onboard.py' to generate this automatically from your resume PDF.",
+
+  "personal": {
+    "name": "Your Full Name",
+    "email": "your.email@gmail.com",
+    "phone": "+91 9876543210",
+    "location": "Your City, India",
+    "work_authorization": "Indian citizen — authorized to work in India only. Not eligible for US/EU roles requiring local authorization.",
+    "linkedin": "linkedin.com/in/yourprofile",
+    "github": "github.com/yourusername"
+  },
+
+  "education": {
+    "degree": "B.Tech in Computer Science",
+    "minor": "Optional Minor",
+    "institution": "Your University, City",
+    "gpa": "8.0 / 10",
+    "start": "2022-09",
+    "graduation": "2026-06",
+    "current_year": 3,
+    "entering_year": 4
+  },
+
+  "target": {
+    "role_types": ["internship"],
+    "duration_months": [2, 3, 6],
+    "locations": ["remote", "Your City", "India"],
+    "exclude_locations": ["United States", "USAJOBS", "requires US work authorization"],
+    "priority_domains": [
+      "Python Backend",
+      "Machine Learning",
+      "Data Science",
+      "Software Engineering"
+    ],
+    "avoid_domains": [
+      "web frontend (HTML/CSS/React only)",
+      "mobile (iOS/Android/Flutter)",
+      "C# / .NET",
+      "WordPress / CMS",
+      "graphic design",
+      "content writing",
+      "marketing",
+      "sales"
+    ],
+    "min_stipend_inr": 5000,
+    "unpaid_acceptable": false
+  },
+
+  "skills": {
+    "languages": ["Python", "JavaScript"],
+    "frameworks": ["Flask", "FastAPI", "React"],
+    "ml_frameworks": ["PyTorch", "TensorFlow", "NumPy"],
+    "ml_techniques": ["CNNs", "Transformers", "NLP"],
+    "ai_systems": ["LLM pipelines", "RAG", "Prompt Engineering"],
+    "backend_infra": ["Docker", "Git", "SQLite", "GitHub Actions"],
+    "tools": ["VS Code", "Git", "Linux"]
+  },
+
+  "projects": [
+    {
+      "name": "Project One",
+      "tagline": "One-line description of what it does",
+      "description": "Detailed description of the project, technologies used, and what you built.",
+      "keywords": ["python", "machine learning", "api"],
+      "impact": "Concrete result — e.g., '95% accuracy', 'deployed to 100 users', 'published on PyPI'"
+    },
+    {
+      "name": "Project Two",
+      "tagline": "Another project",
+      "description": "What you built and how.",
+      "keywords": ["web", "backend", "database"],
+      "impact": "What was the outcome?"
+    }
+  ],
+
+  "experience": [
+    {
+      "company": "Company Name (or remove this block if no experience)",
+      "role": "Your Role",
+      "start": "2024-06",
+      "end": "2024-08",
+      "highlights": [
+        "What you built or achieved",
+        "Specific technologies used",
+        "Impact or outcome"
+      ]
+    }
+  ],
+
+  "publications": [],
+
+  "scoring_hints": {
+    "strong_match_signals": [
+      "python", "machine learning", "backend", "api", "data"
+    ],
+    "weak_match_signals": [
+      "wordpress", "react native", "flutter", "graphic design"
+    ],
+    "dealbreakers": [
+      "US work authorization required",
+      "unpaid",
+      "full-time only",
+      "5+ years experience"
+    ]
+  }
+}

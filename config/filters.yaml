@@ -1,0 +1,126 @@
+# ============================================================
+#  Job Hunter — Search Filters
+#  This is the ONE file to edit for your search preferences.
+#  No Python knowledge needed — just change the values below.
+# ============================================================
+
+# ── What to search for ──────────────────────────────────────
+search:
+  # Job keywords — the pipeline searches for these on Adzuna
+  # Add or remove anything relevant to your target roles
+  keywords:
+    - "machine learning intern"
+    - "AI intern"
+    - "python developer intern"
+    - "data science intern"
+    - "software engineering intern"
+    - "backend python intern"
+    - "LLM engineer"
+    - "deep learning intern"
+    - "NLP intern"
+    - "computer vision intern"
+    - "MLOps intern"
+    - "agentic AI"
+
+  # Where to look — affects Adzuna + internship filter logic
+  location: "India"
+  include_remote: true
+
+  # Only fetch jobs posted in the last N days
+  max_age_days: 7
+
+# ── Scoring ──────────────────────────────────────────────────
+scoring:
+  # Jobs below this score (0-100) are excluded from your digest
+  # Lower = more results, higher = only strong matches
+  # Recommended: 40 for early runs (more results), 60+ once sources are tuned
+  threshold: 40
+
+  # Max cover letters to generate per day (each costs one Groq call)
+  max_cover_letters_per_day: 10
+
+  # Scoring weights — leave these unless you want to tune the algorithm
+  weights:
+    skill_match: 0.40
+    project_domain_boost: 0.30
+    title_relevance: 0.20
+    freshness: 0.10
+
+# ── Hard Filters (instant reject, no LLM needed) ────────────
+filters:
+  # Minimum monthly stipend in INR (set 0 to show unpaid roles too)
+  min_stipend_inr: 5000
+
+  # Set to true to only show internships (no full-time roles)
+  internship_only: true
+
+  # If a job description contains ANY of these → instant reject
+  dealbreaker_keywords:
+    - "us work authorization"
+    - "us citizen"
+    - "green card"
+    - "security clearance"
+    - "5+ years"
+    - "5 years experience"
+    - "7+ years"
+    - "10 years"
+    - "unpaid"
+    - "no stipend"
+    - "full-time only"
+    - "permanent position"
+
+  # If the job TITLE contains any of these → instant reject
+  title_blacklist:
+    - "html"
+    - "css"
+    - "wordpress"
+    - "c#"
+    - ".net"
+    - "angular"
+    - "react native"
+    - "flutter"
+    - "ios developer"
+    - "android developer"
+    - "graphic design"
+    - "ui/ux designer"
+    - "video edit"
+    - "content writ"
+    - "social media manager"
+    - "seo specialist"
+    - "sales intern"
+    - "hr intern"
+    - "accounting"
+    - "law intern"
+
+  # Companies you never want to see (add bad experiences, scams, etc.)
+  company_blacklist: []
+
+  # Reject postings that mention requiring 3+ years of experience
+  # (catches "internship" titles that are really senior roles)
+  reject_excessive_experience: true
+  max_acceptable_years_experience: 2
+
+# ── Job Sources ───────────────────────────────────────────────
+# Toggle each source on/off (true/false)
+sources:
+  adzuna: true              # Adzuna Jobs API (free key at developer.adzuna.com)
+  rss_remotive: true        # remotive.com — remote tech jobs RSS
+  rss_weworkremotely: true  # weworkremotely.com — remote jobs RSS
+  rss_jobicy: true          # jobicy.com — data/engineering RSS
+  remoteok: true            # remoteok.com — public JSON feed, no auth
+  working_nomads: true      # workingnomads.com — remote jobs RSS
+  hn_who_is_hiring: true    # Hacker News "Who's Hiring?" monthly thread
+  greenhouse_boards: false  # Company-specific Greenhouse job boards (see config.yaml)
+  lever_boards: false       # Company-specific Lever job boards (see config.yaml)
+
+# ── Notifications ────────────────────────────────────────────
+notifications:
+  # Send Telegram alert immediately for jobs scoring above this
+  # (set to 101 to disable instant alerts, only get daily digest)
+  telegram_high_score_threshold: 80
+
+  # Send daily email digest (requires GMAIL_ADDRESS + GMAIL_APP_PASSWORD in .env)
+  email_digest: true
+
+  # Only include jobs with cover letters in the email digest
+  digest_only_with_letters: true

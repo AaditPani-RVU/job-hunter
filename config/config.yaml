@@ -1,0 +1,104 @@
+search:
+  keywords:
+    - "machine learning"
+    - "artificial intelligence"
+    - "deep learning"
+    - "python developer"
+    - "AI research"
+    - "data science"
+    - "backend python"
+    - "MLOps"
+    - "LLM"
+    - "generative AI"
+    - "agentic AI"
+    - "computer vision"
+  location: "India"
+  include_remote: true
+  max_age_days: 7
+
+scoring:
+  threshold: 40
+  weights:
+    skill_match: 0.40
+    project_domain_boost: 0.30
+    title_relevance: 0.20
+    freshness: 0.10
+
+  project_domains:
+    NORA:
+      - "voice ai"
+      - "speech"
+      - "asr"
+      - "text to speech"
+      - "tts"
+      - "voice assistant"
+      - "conversational ai"
+      - "stt"
+      - "voice control"
+      - "spoken language"
+    NeuroSym-AI:
+      - "guardrails"
+      - "ai safety"
+      - "neuro-symbolic"
+      - "prompt injection"
+      - "llm security"
+      - "content moderation"
+      - "responsible ai"
+      - "policy"
+      - "safety layer"
+      - "red teaming"
+    EdgeGenSec:
+      - "intrusion detection"
+      - "ids"
+      - "network security"
+      - "edge computing"
+      - "iot security"
+      - "cybersecurity"
+      - "anomaly detection"
+      - "few-shot"
+      - "raspberry pi"
+      - "edge ml"
+    C4PS:
+      - "computer vision"
+      - "image processing"
+      - "captioning"
+      - "multilingual"
+      - "nlp"
+      - "image enhancement"
+      - "super resolution"
+      - "multimedia"
+
+  core_skills:
+    - python
+    - machine learning
+    - deep learning
+    - pytorch
+    - tensorflow
+    - flask
+    - docker
+    - git
+    - llm
+    - rag
+    - chromadb
+    - fastapi
+    - kubernetes
+    - ai
+    - ml
+    - nlp
+    - computer vision
+    - backend
+    - api
+    - neural network
+    - transformer
+    - groq
+    - langchain
+    - ollama
+
+apply:
+  daily_limit: 15
+  delay_min_seconds: 3
+  delay_max_seconds: 8
+
+filters:
+  min_stipend_inr: 5000
+  internship_only: true

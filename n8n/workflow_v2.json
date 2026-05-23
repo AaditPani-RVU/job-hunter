@@ -1,0 +1,252 @@
+{
+  "name": "Job Hunter v2 — Daily Pipeline",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [{ "field": "cronExpression", "expression": "0 9 * * *" }]
+        }
+      },
+      "id": "node-01",
+      "name": "Daily 9AM",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.1,
+      "position": [0, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:5001/v2/fetch-jobs",
+        "options": { "timeout": 120000 }
+      },
+      "id": "node-02",
+      "name": "Fetch Jobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [200, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:5001/v2/score-jobs",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jobs: $json.jobs, threshold: 50 }) }}",
+        "options": { "timeout": 300000 }
+      },
+      "id": "node-03",
+      "name": "Score Jobs",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [420, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "id": "has-matches",
+              "leftValue": "={{ $json.count }}",
+              "rightValue": 0,
+              "operator": { "type": "number", "operation": "gt" }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "node-04",
+      "name": "Any Matches?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [640, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Split scored jobs array into individual n8n items\nconst jobs = $input.first().json.jobs || [];\nreturn jobs.map(job => ({ json: job }));"
+      },
+      "id": "node-05",
+      "name": "Split into Items",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [860, 200]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:5001/v2/cover-letter",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ job: $json }) }}",
+        "options": { "timeout": 60000 }
+      },
+      "id": "node-06",
+      "name": "Generate Cover Letter",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [1080, 200]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Merge cover letter response with original job data from previous run\nconst coverData = $input.item.json;\nconst jobId = coverData.job_id;\n\n// Find original job from Split step by matching job_id\nconst allJobs = $('Split into Items').all();\nconst originalJob = allJobs.find(i => i.json.id === jobId)?.json || {};\n\nreturn {\n  json: {\n    job: originalJob,\n    cover_letter: coverData.cover_letter,\n    score: originalJob.score || 0,\n    title: originalJob.title || '',\n    company: originalJob.company || '',\n    apply_url: originalJob.apply_url || ''\n  }\n};"
+      },
+      "id": "node-07",
+      "name": "Merge Job + Letter",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [1300, 200]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "conditions": [
+            {
+              "id": "high-score",
+              "leftValue": "={{ $json.score }}",
+              "rightValue": 85,
+              "operator": { "type": "number", "operation": "gte" }
+            }
+          ],
+          "combinator": "and"
+        }
+      },
+      "id": "node-08",
+      "name": "Score ≥ 85?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [1520, 200]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
+        "text": "=🔥 <b>Top Match Found!</b>\n\n<b>{{ $json.title }}</b>\n{{ $json.company }}\nScore: {{ $json.score }}/100\n\n{{ $json.apply_url }}",
+        "additionalFields": { "parse_mode": "HTML" }
+      },
+      "id": "node-09",
+      "name": "Telegram: Top Match",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [1740, 100]
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "destinationFieldName": "results",
+        "include": "allFields"
+      },
+      "id": "node-10",
+      "name": "Collect All Results",
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [1960, 200]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build jobs_with_letters array for the email digest\nconst results = $input.first().json.results || [];\n\nconst jobs_with_letters = results.map(r => ({\n  job: r.job,\n  cover_letter: r.cover_letter\n}));\n\nconst stats = {\n  scraped: $('Fetch Jobs').first().json.count || 0,\n  scored: $('Score Jobs').first().json.count || 0,\n  sent_to_email: jobs_with_letters.length\n};\n\nreturn [{ json: { jobs_with_letters, stats } }];"
+      },
+      "id": "node-11",
+      "name": "Build Digest Payload",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2180, 200]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:5001/v2/send-digest",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": { "timeout": 30000 }
+      },
+      "id": "node-12",
+      "name": "Send Email Digest",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2400, 200]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:5001/v2/mark-seen",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ jobs: $('Build Digest Payload').first().json.jobs_with_letters.map(j => ({...j.job, digest_sent: true, cover_letter: j.cover_letter})) }) }}",
+        "options": {}
+      },
+      "id": "node-13",
+      "name": "Mark Jobs Seen",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [2620, 200]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Build Telegram summary with top 3 links\nconst results = $('Collect All Results').first().json.results || [];\nconst top3 = results\n  .sort((a, b) => b.score - a.score)\n  .slice(0, 3);\n\nconst lines = top3.map((r, i) =>\n  `${i+1}. <b>${r.title}</b> @ ${r.company} (${r.score}/100)\\n   ${r.apply_url}`\n).join('\\n\\n');\n\nreturn [{\n  json: {\n    text: `✅ <b>Job Digest Sent</b>\\n\\n${results.length} matches emailed.\\n\\n<b>Top picks:</b>\\n\\n${lines}\\n\\nCheck your inbox for full cover letters.`\n  }\n}];"
+      },
+      "id": "node-14",
+      "name": "Build Telegram Summary",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [2840, 200]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": { "parse_mode": "HTML" }
+      },
+      "id": "node-15",
+      "name": "Telegram: Daily Summary",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [3060, 200]
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $env.TELEGRAM_CHAT_ID }}",
+        "text": "=📭 Job Hunter ran — no matches above threshold today.\n\nScrape returned {{ $('Fetch Jobs').first().json.count }} jobs.",
+        "additionalFields": { "parse_mode": "HTML" }
+      },
+      "id": "node-16",
+      "name": "Telegram: No Matches",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [860, 420]
+    }
+  ],
+  "connections": {
+    "Daily 9AM":              { "main": [[{ "node": "Fetch Jobs",           "type": "main", "index": 0 }]] },
+    "Fetch Jobs":             { "main": [[{ "node": "Score Jobs",           "type": "main", "index": 0 }]] },
+    "Score Jobs":             { "main": [[{ "node": "Any Matches?",         "type": "main", "index": 0 }]] },
+    "Any Matches?": {
+      "main": [
+        [{ "node": "Split into Items",    "type": "main", "index": 0 }],
+        [{ "node": "Telegram: No Matches","type": "main", "index": 0 }]
+      ]
+    },
+    "Split into Items":       { "main": [[{ "node": "Generate Cover Letter","type": "main", "index": 0 }]] },
+    "Generate Cover Letter":  { "main": [[{ "node": "Merge Job + Letter",   "type": "main", "index": 0 }]] },
+    "Merge Job + Letter": {
+      "main": [[
+        { "node": "Score ≥ 85?",          "type": "main", "index": 0 },
+        { "node": "Collect All Results",  "type": "main", "index": 0 }
+      ]]
+    },
+    "Score ≥ 85?": {
+      "main": [
+        [{ "node": "Telegram: Top Match", "type": "main", "index": 0 }],
+        []
+      ]
+    },
+    "Collect All Results":    { "main": [[{ "node": "Build Digest Payload", "type": "main", "index": 0 }]] },
+    "Build Digest Payload":   { "main": [[{ "node": "Send Email Digest",    "type": "main", "index": 0 }]] },
+    "Send Email Digest":      { "main": [[{ "node": "Mark Jobs Seen",       "type": "main", "index": 0 }]] },
+    "Mark Jobs Seen":         { "main": [[{ "node": "Build Telegram Summary","type": "main", "index": 0 }]] },
+    "Build Telegram Summary": { "main": [[{ "node": "Telegram: Daily Summary","type": "main", "index": 0 }]] }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveManualExecutions": true
+  },
+  "staticData": null
+}
